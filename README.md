@@ -23,6 +23,13 @@ This project enables **walkie-talkie style voice communication** with your Letta
 
 ---
 
+## Prerequisites
+
+- **Letta Code** installed and an agent running
+- **Telegram connected as a Channel** in Letta Code — if you haven't set this up yet, see the [Letta Code Channels documentation](https://docs.letta.com/letta-code/channels)
+
+---
+
 ## Quick Start
 
 ### 1. Install Dependencies
