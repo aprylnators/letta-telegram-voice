@@ -93,10 +93,10 @@ edge-tts --voice en-GB-RyanNeural --text "Hello, this is a test" --write-media t
 
 ## History
 
-- **2025-05-27**: Voice-in/voice-out loop fully working with Ryan voice
-- **2025-05-31**: Skills wiped during Letta Code update, voice pipeline broken
-- **2025-06-01**: Skill rebuilt for durability and reusability
-- **2025-06-01**: Verified working — voice message successfully sent via Telegram
+- **2026-05-27**: Voice-in/voice-out loop fully working with Ryan voice
+- **2026-05-31**: Skills wiped during Letta Code update, voice pipeline broken
+- **2026-06-01**: Skill rebuilt for durability and reusability
+- **2026-06-01**: Verified working — voice message successfully sent via Telegram
 
 ## Related Issues
 

@@ -59,16 +59,13 @@ def generate_voice(text: str, voice: str = DEFAULT_VOICE) -> str:
         )
         return temp_path
     except subprocess.TimeoutExpired:
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
+        cleanup_file(temp_path)
         raise RuntimeError(f"edge-tts timed out after {TIMEOUT_SECONDS}s")
     except subprocess.CalledProcessError as e:
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
+        cleanup_file(temp_path)
         raise RuntimeError("edge-tts failed to generate voice")
     except FileNotFoundError:
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
+        cleanup_file(temp_path)
         raise RuntimeError("edge-tts not found. Install with: pip install edge-tts")
 
 
