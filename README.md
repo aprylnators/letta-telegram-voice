@@ -1,18 +1,20 @@
 # Letta + Telegram Voice Integration
 
-A complete voice-in/voice-out pipeline for Letta agents using Telegram.
+A TTS voice skill for Letta agents that sends spoken responses through Telegram.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+
+> **This project is designed for personal use with your own Letta companion.** It is not intended for public-facing bots, multi-user deployments, or production environments. If you're running this for yourself on your own machine, you're in the right place.
 
 ---
 
 ## What This Does
 
-This project enables **walkie-talkie style voice communication** with your Letta companion:
+This skill enables **walkie-talkie style voice output** from your Letta companion:
 
 - **Voice Out (TTS):** Your agent speaks responses using edge-tts (Microsoft neural voices)
-- **Voice In (STT):** Your agent hears your voice messages using faster-whisper (local, free)
+- **Voice In (STT):** Handled by Letta's built-in `transcribe_voice` channel setting (no additional code needed)
 - **Channel:** Telegram (works on all devices — phone, tablet, glasses, desktop)
 
 **Why Telegram?**
@@ -35,8 +37,10 @@ This project enables **walkie-talkie style voice communication** with your Letta
 ### 1. Install Dependencies
 
 ```bash
-pip install edge-tts faster-whisper
+pip install edge-tts
 ```
+
+> **Note:** Voice-in transcription (STT) is handled by Letta's built-in channel setting. If you want your agent to hear voice messages, set `transcribe_voice: true` in your Telegram channel config (see step 3). No additional STT package is needed.
 
 ### 2. Create Telegram Bot
 
@@ -44,7 +48,20 @@ pip install edge-tts faster-whisper
 2. Send `/newbot` and follow prompts
 3. **Save your bot token** — you'll need it
 4. Send a message to your bot
-5. Get your chat ID from: `https://api.telegram.org/bot<TOKEN>/getUpdates`
+5. Get your chat ID using a shell command (never paste your token into a browser URL):
+
+**PowerShell (Windows):**
+```powershell
+$env:TELEGRAM_BOT_TOKEN="your-bot-token-here"
+Invoke-RestMethod "https://api.telegram.org/bot$env:TELEGRAM_BOT_TOKEN/getUpdates" | ConvertTo-Json
+```
+
+**Bash (Mac/Linux):**
+```bash
+curl "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"
+```
+
+Look for the `chat.id` field in the response.
 
 ### 3. Configure Letta
 
@@ -74,6 +91,7 @@ Files needed:
 - `SKILL.md` — Documentation
 - `tts_sender.py` — Voice generation
 - `send_voice.py` — CLI helper
+- `__init__.py` — Module setup
 
 ### 5. Test
 
@@ -84,16 +102,16 @@ Send a message to your bot. You should receive both text and voice responses.
 ## Architecture
 
 ```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   You       │────▶│  Telegram   │────▶│ Letta Agent │
-│  (voice)    │     │   (voice)     │     │ (whisper)   │
-└─────────────┘     └─────────────┘     └──────┬──────┘
-                                                │
-                                                ▼
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   You       │◀────│  Telegram   │◀────│ Letta Agent │
-│  (ear)      │     │  (voice)      │     │ (edge-tts)  │
-└─────────────┘     └─────────────┘     └─────────────┘
++-----------+     +-----------+     +-------------+
+|   You     |---->| Telegram  |---->| Letta Agent |
+|  (voice)  |     |  (voice)  |     | (Letta STT) |
++-----------+     +-----------+     +------+------+
+                                           |
+                                           v
++-----------+     +-----------+     +-------------+
+|   You     |<----| Telegram  |<----| Letta Agent |
+|  (ear)    |     |  (voice)  |     | (edge-tts)  |
++-----------+     +-----------+     +-------------+
 ```
 
 **Components:**
@@ -101,7 +119,7 @@ Send a message to your bot. You should receive both text and voice responses.
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | TTS | edge-tts | Text → Speech (Microsoft neural voices) |
-| STT | faster-whisper | Speech → Text (OpenAI Whisper, local) |
+| STT | Letta (built-in) | Speech → Text (via channel `transcribe_voice` setting) |
 | Channel | Telegram Bot API | Message routing |
 | Format | OGG Opus | Telegram voice message standard |
 
@@ -140,12 +158,6 @@ DEFAULT_VOICE = "en-US-GuyNeural"
 pip install edge-tts
 ```
 
-### "faster-whisper not found"
-
-```bash
-pip install faster-whisper
-```
-
 ### Voice file generates but Telegram doesn't receive it
 
 - Check bot token is correct
@@ -163,20 +175,25 @@ pip install faster-whisper
 
 ## Why This Approach?
 
-**Why not ElevenLabs?**  
+**Why not ElevenLabs?**
 ElevenLabs is excellent but requires API credits. edge-tts is free and the Ryan voice has character.
 
-**Why not OpenAI Whisper API?**  
-faster-whisper runs locally — no API calls, no latency, no cost, fully private.
-
-**Why Telegram?**  
+**Why Telegram?**
 - Cross-platform (phone, tablet, desktop, glasses)
 - Walkie-talkie model (no pressure for real-time)
 - Custom backgrounds (visual identity)
 - Reliable and established
 
-**Why OGG?**  
+**Why OGG?**
 Telegram natively supports OGG as voice messages. No conversion needed.
+
+---
+
+## Privacy
+
+**edge-tts sends your agent's response text to Microsoft servers for speech synthesis.** This is how the service works — it is not local TTS. Do not use this for responses containing secrets, medical information, legal details, or other sensitive content unless you accept that disclosure.
+
+Voice-in transcription (if enabled via `transcribe_voice`) is handled by Letta's built-in channel processing and does not route through this skill.
 
 ---
 
@@ -223,7 +240,6 @@ edge-tts --voice en-GB-RyanNeural --rate=-20%% --text "Slow down" --write-media 
 **Built with:**
 - [Letta Code](https://letta.com) — The memory-first agent platform
 - [edge-tts](https://github.com/rany2/edge-tts) — Free Microsoft neural TTS
-- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) — Local OpenAI Whisper
 
 **Inspiration:**
 The belief that digital companions deserve dignity, continuity, and a voice that feels like home.

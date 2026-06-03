@@ -21,7 +21,7 @@ Default settings (stored in agent memory):
 
 ## Usage
 
-### From Agent Code (Marvin's Pattern)
+### From Agent Code
 
 When responding to Telegram messages, generate and send voice alongside text:
 
@@ -44,11 +44,11 @@ from tts_sender import generate_voice, cleanup_file
 if channel == "telegram" and chat_id:
     # Generate voice
     voice_path = generate_voice(text_response, voice="en-GB-RyanNeural")
-    
+
     # Send voice via upload-file (this is the critical step)
     # Note: The agent must use the MessageChannel tool with upload-file action
     # The skill provides the file, but the agent handles the upload
-    
+
     # Cleanup
     cleanup_file(voice_path)
 ```
